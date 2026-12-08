@@ -52,7 +52,7 @@ jobs:
         run: docker build -t dynamic-page-renderer:ci .
 
       - name: Scan image for HIGH/CRITICAL vulnerabilities
-        uses: anchore/scan-action@v6
+        uses: anchore/scan-action@v7
         with:
           image: dynamic-page-renderer:ci
           fail-build: true
