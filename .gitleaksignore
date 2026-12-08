@@ -1,0 +1,4 @@
+# Fake credentials used as fixtures in .claude/hooks/log-prompt.test.mjs (commit f5f4b5e).
+# The test now builds them at runtime; these entries cover the existing history only.
+f5f4b5eb27efc5f5b781526be148abe55b2dd153:.claude/hooks/log-prompt.test.mjs:stripe-access-token:12
+f5f4b5eb27efc5f5b781526be148abe55b2dd153:.claude/hooks/log-prompt.test.mjs:aws-access-token:13

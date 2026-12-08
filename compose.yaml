@@ -1,0 +1,20 @@
+services:
+  web:
+    build: .
+    image: dynamic-page-renderer:local
+    container_name: dynamic-page-renderer
+    ports:
+      # Bound to localhost only: the demo is not exposed to the local network.
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+    # Hardening: read-only filesystem, no Linux capabilities, no privilege escalation.
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1000,gid=1000
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 200
