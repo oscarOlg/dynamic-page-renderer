@@ -74,18 +74,21 @@ jobs:
           exit 1
 
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      # Report mode: videos, screenshots and an HTML report, uploaded below.
+      - run: pnpm test:e2e:report
         env:
           BASE_URL: http://localhost:3000
 
       - if: failure()
         run: docker logs app
-      - if: failure()
+      - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: playwright-report/
-          retention-days: 7
+          path: |
+            docs/test-report/
+            test-results/
+          retention-days: 14
 
   secrets:
     name: Secret scan

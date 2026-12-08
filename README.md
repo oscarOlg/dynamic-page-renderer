@@ -7,7 +7,8 @@ doesn't crash.
 
 Built with Claude Code. See the **[prompt log](docs/PROMPT_LOG.md)**.
 
-**Demo video:** [`docs/demo.mp4`](docs/demo.mp4)
+**Test report:** **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)** has Playwright videos of the app running in
+Docker, screenshots, and the unit, end-to-end and container results.
 
 ## Run it
 
@@ -35,6 +36,7 @@ pnpm check            # lint + typecheck + test + build
 docker compose up -d --build
 pnpm exec playwright install chromium   # first time only
 pnpm test:e2e         # e2e against the running container
+pnpm test:e2e:report  # same, plus videos, screenshots and HTML report in docs/test-report/
 ```
 
 ## How it works
