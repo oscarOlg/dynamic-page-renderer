@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { text } from "@/lib/schema-helpers";
+import { anchorSchema, text } from "@/lib/schema-helpers";
 
 export const testimonialsSchema = z.strictObject({
+  anchor: anchorSchema.optional(),
   heading: text(120),
   items: z
     .array(z.strictObject({ quote: text(500), author: text(80), role: text(80).optional() }))
@@ -11,9 +12,9 @@ export const testimonialsSchema = z.strictObject({
 
 export type TestimonialsProps = z.infer<typeof testimonialsSchema>;
 
-export function Testimonials({ heading, items }: TestimonialsProps) {
+export function Testimonials({ anchor, heading, items }: TestimonialsProps) {
   return (
-    <section className="px-6 py-16 sm:py-24">
+    <section id={anchor} className="scroll-mt-4 px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
         <h2 className="text-center text-3xl font-bold tracking-tight text-ink">{heading}</h2>
         <ul className="mt-12 grid gap-6 md:grid-cols-2">

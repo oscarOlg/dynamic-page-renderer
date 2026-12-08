@@ -10,7 +10,8 @@ const MAX_LOGGED_ISSUES = 10;
 
 /** The shape every CMS block must have before we look at its type. */
 const blockEnvelopeSchema = z.object({
-  id: z.string().min(1).max(100).optional(),
+  // CMSs use text ids (Contentful, Sanity) or numeric ids (Strapi); both are fine.
+  id: z.union([z.string().min(1).max(100), z.number().int().nonnegative()]).optional(),
   type: z.string().min(1).max(100),
   props: z.unknown().optional(),
 });

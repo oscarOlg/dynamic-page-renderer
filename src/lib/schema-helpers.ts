@@ -12,3 +12,11 @@ export const linkSchema = z.strictObject({
 });
 
 export type LinkProps = z.infer<typeof linkSchema>;
+
+/**
+ * Optional in-page anchor for a section ("pricing" makes "#pricing" links work).
+ * Set by the editor per block, so two blocks of the same type don't share an id.
+ */
+export const anchorSchema = z
+  .string()
+  .regex(/^[a-z][a-z0-9-]{0,49}$/, "lowercase letters, digits and dashes, starting with a letter");

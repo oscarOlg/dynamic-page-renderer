@@ -9,7 +9,7 @@ The CMS response is treated as **untrusted input**, as it would be from a real h
 | A component throws while rendering | Per-block error boundary + `Suspense`, so server rendering still returns 200 | `BlockErrorBoundary.tsx` |
 | Prototype keys as block types (`__proto__`, `constructor`) | Registry is a `Map`, not an object | `registry.ts` |
 | XSS through content | React escaping only; `dangerouslySetInnerHTML` banned by lint | `eslint.config.mjs` |
-| XSS / phishing through links (`javascript:`, `data:`, `//evil`) | `isSafeHref` allowlist: https, mailto, same-site paths, anchors | `src/lib/safe-url.ts` |
+| XSS / phishing through links (`javascript:`, `data:`, `//evil`) | `isSafeHref` allowlist: https, mailto, same-site paths, anchors. Control characters are rejected anywhere and spaces at either end; inner spaces (`?subject=Two words`) are allowed | `src/lib/safe-url.ts` |
 | Reverse tabnabbing | External https links (any letter case) get `target="_blank"` + `rel="noopener noreferrer"`; mailto links stay in the same tab | `SmartLink.tsx`, `hrefKind` |
 | Oversized / unexpected props | `z.strictObject` + length limits on every field | `src/components/blocks/*` |
 | Script injection | Nonce-based CSP with `strict-dynamic`, fresh nonce per request, no `unsafe-eval`/`unsafe-inline` in production | `src/proxy.ts` |

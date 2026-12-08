@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { linkSchema, text } from "@/lib/schema-helpers";
+import { anchorSchema, linkSchema, text } from "@/lib/schema-helpers";
 import { SmartLink } from "./SmartLink";
 
 const planSchema = z.strictObject({
@@ -12,12 +12,49 @@ const planSchema = z.strictObject({
   highlighted: z.boolean().default(false),
 });
 
-export const pricingSchema = z.strictObject({
-  heading: text(120),
-  intro: text(300).optional(),
-  currency: z.string().regex(/^[A-Z]{3}$/, "ISO 4217 code, e.g. USD").default("USD"),
-  plans: z.array(planSchema).min(1).max(4),
-});
+/**
+ * Decimal places the currency uses: 2 for USD, 0 for JPY, 3 for KWD.
+ * Null for a code Intl rejects. Never throws, because it runs inside schema
+ * validation, where a throw would crash the page instead of skipping the block.
+ */
+export function currencyDecimals(currency: string): number | null {
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return null;
+  }
+}
+
+/** True when the price has no more decimal places than the currency allows (so it is never rounded). */
+function fitsCurrency(price: number, decimals: number): boolean {
+  const scaled = price * 10 ** decimals;
+  return Math.abs(scaled - Math.round(scaled)) < 1e-6;
+}
+
+export const pricingSchema = z
+  .strictObject({
+    anchor: anchorSchema.optional(),
+    heading: text(120),
+    intro: text(300).optional(),
+    currency: z.string().regex(/^[A-Z]{3}$/, "ISO 4217 code, e.g. USD").default("USD"),
+    plans: z.array(planSchema).min(1).max(4),
+  })
+  .superRefine(({ currency, plans }, ctx) => {
+    const decimals = currencyDecimals(currency);
+    if (decimals === null) {
+      ctx.addIssue({ code: "custom", path: ["currency"], message: "Unknown currency code" });
+      return;
+    }
+    plans.forEach((plan, i) => {
+      if (!fitsCurrency(plan.price, decimals)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["plans", i, "price"],
+          message: `${currency} prices allow at most ${decimals} decimal place(s); the page would show a rounded price`,
+        });
+      }
+    });
+  });
 
 export type PricingProps = z.infer<typeof pricingSchema>;
 
@@ -29,8 +66,9 @@ const gridColumns: Record<number, string> = {
   4: "md:grid-cols-2 lg:grid-cols-4",
 };
 
-export function Pricing({ heading, intro, currency, plans }: PricingProps) {
-  // "$29" for whole amounts, "$9.99" / "$19.50" otherwise: never round a price.
+export function Pricing({ anchor, heading, intro, currency, plans }: PricingProps) {
+  // "$29" for whole amounts, "$9.99" / "$19.50" otherwise. The schema guarantees the
+  // price has no more decimals than the currency uses, so formatting never rounds it.
   const format = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
@@ -38,7 +76,7 @@ export function Pricing({ heading, intro, currency, plans }: PricingProps) {
   });
 
   return (
-    <section id="pricing" className="bg-brand-light/40 px-6 py-16 sm:py-24">
+    <section id={anchor} className="scroll-mt-4 bg-brand-light/40 px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
         <h2 className="text-center text-3xl font-bold tracking-tight text-ink">{heading}</h2>
         {intro && <p className="mx-auto mt-4 max-w-2xl text-center text-muted">{intro}</p>}

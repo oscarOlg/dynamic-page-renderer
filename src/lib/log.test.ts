@@ -23,6 +23,18 @@ describe("sanitizeForLog", () => {
     expect(out).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/); // no lone high surrogate
   });
 
+  it("never throws on values JSON can't serialise", () => {
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+    const bare = Object.create(null) as Record<string, unknown>;
+    bare.self = bare;
+
+    expect(sanitizeForLog(circular)).toBe("[object Object]");
+    expect(sanitizeForLog(10n)).toBe("10");
+    expect(sanitizeForLog(bare)).toBe("[object Object]");
+    expect(sanitizeForLog(Symbol("s"))).toBe("Symbol(s)");
+  });
+
   it("truncates long values", () => {
     expect(sanitizeForLog("x".repeat(100), 10)).toBe(`${"x".repeat(10)}…`);
   });

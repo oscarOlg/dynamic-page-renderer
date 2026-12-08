@@ -21,6 +21,7 @@
       "id": "features-1",
       "type": "features",
       "props": {
+        "anchor": "features",
         "heading": "How it works",
         "intro": "The PageBuilder validates each block on its own and looks up its component in a registry.",
         "items": [
@@ -34,6 +35,7 @@
       "id": "pricing-1",
       "type": "pricing",
       "props": {
+        "anchor": "pricing",
         "heading": "Simple pricing",
         "intro": "Sample plans for a fictional product.",
         "currency": "USD",
@@ -60,7 +62,7 @@
             "period": "month",
             "description": "For large organizations.",
             "features": ["Unlimited sites", "SSO", "Audit logs", "Dedicated support"],
-            "cta": { "label": "Contact sales", "href": "mailto:sales@example.com" }
+            "cta": { "label": "Contact sales", "href": "mailto:sales@example.com?subject=Enterprise plan" }
           }
         ]
       }

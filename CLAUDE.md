@@ -43,6 +43,9 @@ Node 24 (`.nvmrc`), pnpm 10 (`packageManager`).
 - Tailwind v4 tokens live in `src/app/globals.css` (`@theme`); no hex values in components. The one exception,
   the `theme-color` meta tag, uses `BRAND_COLOR` from `src/lib/theme.ts` (a test keeps it equal to `--color-brand`).
 - List keys inside blocks use the item position: CMS text is not guaranteed to be unique.
+- Sections get an `id` only from the optional `anchor` prop (set per block in `data.json`), never a hard-coded one,
+  so two blocks of the same type can share a page. Block `id`s in the CMS may be strings or integers.
+- Code that runs inside a Zod schema must not throw (a throw crashes the page instead of skipping the block).
 - Tests sit next to the code (`*.test.ts(x)`), Vitest + Testing Library. Coverage thresholds are enforced.
 - Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `ci:`, `chore:`).
 
