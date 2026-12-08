@@ -30,6 +30,13 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0
 
+# The app never needs a package manager at runtime. Removing npm, corepack and
+# yarn shrinks the image and drops their bundled dependencies (e.g. npm's tar),
+# which image scanners otherwise flag.
+RUN rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /usr/local/bin/yarn /usr/local/bin/yarnpkg
+
 # Files stay owned by root, so the app user can read but not modify its own code.
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static

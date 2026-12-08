@@ -17,7 +17,7 @@ The CMS response is treated as **untrusted input**, as it would be from a real h
 | Log injection | CMS values sanitized (control chars stripped, length capped) before logging | `src/lib/log.ts` |
 | Vulnerable dependencies | Lockfile, `pnpm audit` in CI, Dependabot (npm, actions, Docker); pnpm 10 blocks dependency install scripts by default | `.github/` |
 | Leaked secrets | No env vars needed; `.env*` ignored by git and Docker; gitleaks in CI | `.github/workflows/ci.yml` |
-| Container compromise | Multi-stage build, base image pinned by digest, standalone output only, non-root user, read-only root FS, all capabilities dropped, `no-new-privileges`, memory/pid limits, port bound to 127.0.0.1 | `Dockerfile`, `compose.yaml` |
+| Container compromise | Multi-stage build, base image pinned by digest, standalone output only, no npm/corepack/yarn at runtime, non-root user, read-only root FS, all capabilities dropped, `no-new-privileges`, memory/pid limits, port bound to 127.0.0.1 | `Dockerfile`, `compose.yaml` |
 | Vulnerable OS packages in the image | Grype scan fails CI on fixable HIGH/CRITICAL | `.github/workflows/ci.yml` |
 | Code-level issues | CodeQL `security-extended` (runs once the repo is public) | `.github/workflows/codeql.yml` |
 
