@@ -7,8 +7,30 @@ doesn't crash.
 
 Built with Claude Code. See the **[prompt log](docs/PROMPT_LOG.md)**.
 
-**Test report:** **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)** has Playwright videos of the app running in
-Docker, screenshots, and the unit, end-to-end and container results.
+## Demo video and test results
+
+The app was recorded running locally in Docker by Playwright (a browser automation tool), which clicked
+through the page like a visitor. Everything is in the repo:
+
+| What | Where |
+|---|---|
+| 🎬 **Demo video, desktop** (11 s) | [`docs/test-report/videos/journey-desktop.mp4`](docs/test-report/videos/journey-desktop.mp4) |
+| 🎬 **Demo video, mobile** (11 s) | [`docs/test-report/videos/journey-mobile.mp4`](docs/test-report/videos/journey-mobile.mp4) |
+| 📄 **Test report**: summary of all results, with screenshots | [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) |
+| 🧪 **Playwright HTML report**: every e2e test, step and video | [`docs/test-report/html/index.html`](docs/test-report/html/index.html) |
+| 📊 **Playwright raw results** (JSON) | [`docs/test-report/results.json`](docs/test-report/results.json) |
+| 🖼️ **Screenshots** (desktop, mobile, unknown-block notice) | [`docs/test-report/screenshots/`](docs/test-report/screenshots/) |
+| 🔁 **Latest CI run's report** | GitHub → **Actions** → **CI** → latest run → **Artifacts** → `playwright-report` |
+
+How to open them:
+- **Videos:** click the link. If GitHub doesn't play it in the page, use **View raw** or the download button.
+- **HTML report:** GitHub shows the source, not the page. Clone the repo and run
+  `pnpm exec playwright show-report docs/test-report/html`, or download the folder and open `index.html`.
+
+Results: **146 unit tests** (100% line coverage) and **8 end-to-end tests** passed on mobile and desktop
+against the Docker container.
+
+![The page rendered from data.json, desktop](docs/test-report/screenshots/production-desktop.png)
 
 ## Run it
 
