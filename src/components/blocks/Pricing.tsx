@@ -1,0 +1,67 @@
+import { z } from "zod";
+import { linkSchema, text } from "@/lib/schema-helpers";
+import { SmartLink } from "./SmartLink";
+
+const planSchema = z.strictObject({
+  name: text(60),
+  price: z.number().nonnegative().max(1_000_000),
+  period: text(20).optional(),
+  description: text(200).optional(),
+  features: z.array(text(120)).max(12).default([]),
+  cta: linkSchema,
+  highlighted: z.boolean().default(false),
+});
+
+export const pricingSchema = z.strictObject({
+  heading: text(120),
+  intro: text(300).optional(),
+  currency: z.string().regex(/^[A-Z]{3}$/, "ISO 4217 code, e.g. USD").default("USD"),
+  plans: z.array(planSchema).min(1).max(4),
+});
+
+export type PricingProps = z.infer<typeof pricingSchema>;
+
+export function Pricing({ heading, intro, currency, plans }: PricingProps) {
+  const format = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  });
+
+  return (
+    <section id="pricing" className="bg-brand-light/40 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-5xl">
+        <h2 className="text-center text-3xl font-bold tracking-tight text-ink">{heading}</h2>
+        {intro && <p className="mx-auto mt-4 max-w-2xl text-center text-muted">{intro}</p>}
+        <ul className="mt-12 grid gap-6 md:grid-cols-3">
+          {plans.map((plan) => (
+            <li
+              key={plan.name}
+              className={`flex flex-col rounded-2xl bg-surface p-8 ${
+                plan.highlighted ? "border-2 border-brand shadow-lg" : "border border-ink/10"
+              }`}
+            >
+              <h3 className="text-lg font-semibold text-ink">{plan.name}</h3>
+              {plan.description && <p className="mt-2 text-sm text-muted">{plan.description}</p>}
+              <p className="mt-6 text-ink">
+                <span className="text-4xl font-bold">{plan.price === 0 ? "Free" : format.format(plan.price)}</span>
+                {plan.price > 0 && plan.period && <span className="text-sm text-muted"> / {plan.period}</span>}
+              </p>
+              <ul className="mt-6 flex-1 space-y-2 text-sm text-muted">
+                {plan.features.map((feature) => (
+                  <li key={feature} className="flex gap-2">
+                    <span aria-hidden="true" className="text-brand">✓</span>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-8">
+                <SmartLink {...plan.cta} variant={plan.highlighted ? "primary" : "secondary"} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

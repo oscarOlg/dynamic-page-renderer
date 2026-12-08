@@ -1,0 +1,96 @@
+{
+  "page": {
+    "slug": "home",
+    "title": "Blocks: pages built from data",
+    "description": "A demo landing page rendered entirely from a mock headless CMS response.",
+    "updatedAt": "2026-12-08T00:00:00Z"
+  },
+  "blocks": [
+    {
+      "id": "hero-1",
+      "type": "hero",
+      "props": {
+        "eyebrow": "Headless CMS demo",
+        "heading": "Pages built from data, not code",
+        "subheading": "Every section on this page comes from a JSON block list. Editors reorder blocks; the PageBuilder renders them.",
+        "primaryCta": { "label": "See pricing", "href": "#pricing" },
+        "secondaryCta": { "label": "How it works", "href": "#features" }
+      }
+    },
+    {
+      "id": "features-1",
+      "type": "features",
+      "props": {
+        "heading": "How it works",
+        "intro": "The PageBuilder validates each block on its own and looks up its component in a registry.",
+        "items": [
+          { "title": "Schema-validated", "description": "Each block's props are checked with Zod before anything renders." },
+          { "title": "Fail-safe", "description": "Unknown or broken blocks are skipped and logged. The rest of the page still renders." },
+          { "title": "Secure by default", "description": "No raw HTML, a strict link allowlist and a nonce-based Content Security Policy." }
+        ]
+      }
+    },
+    {
+      "id": "pricing-1",
+      "type": "pricing",
+      "props": {
+        "heading": "Simple pricing",
+        "intro": "Sample plans for a fictional product.",
+        "currency": "USD",
+        "plans": [
+          {
+            "name": "Starter",
+            "price": 0,
+            "description": "For personal projects.",
+            "features": ["1 site", "5 block types", "Community support"],
+            "cta": { "label": "Start free", "href": "/" }
+          },
+          {
+            "name": "Pro",
+            "price": 29,
+            "period": "month",
+            "description": "For growing teams.",
+            "features": ["10 sites", "Unlimited block types", "Preview environments", "Email support"],
+            "cta": { "label": "Choose Pro", "href": "/" },
+            "highlighted": true
+          },
+          {
+            "name": "Enterprise",
+            "price": 99,
+            "period": "month",
+            "description": "For large organizations.",
+            "features": ["Unlimited sites", "SSO", "Audit logs", "Dedicated support"],
+            "cta": { "label": "Contact sales", "href": "mailto:sales@example.com" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "slider-1",
+      "type": "slider",
+      "props": {
+        "slides": [{ "image": "/slide-1.jpg", "caption": "This block type is not registered" }]
+      }
+    },
+    {
+      "id": "testimonials-1",
+      "type": "testimonials",
+      "props": {
+        "heading": "What editors say",
+        "items": [
+          { "quote": "We launched a new landing page without a single deploy.", "author": "Alex Rivera", "role": "Content lead (fictional)" },
+          { "quote": "A typo in the CMS no longer breaks the whole site.", "author": "Sam Lee", "role": "Front-end engineer (fictional)" }
+        ]
+      }
+    },
+    {
+      "id": "cta-1",
+      "type": "cta",
+      "props": {
+        "heading": "Ready to build your next page?",
+        "body": "Add a block to data.json and refresh.",
+        "button": { "label": "Back to top", "href": "#top" }
+      }
+    }
+  ]
+}
