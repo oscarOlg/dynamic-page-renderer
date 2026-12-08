@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { linkSchema, text } from "@/lib/schema-helpers";
+import { anchorSchema, linkSchema, text } from "@/lib/schema-helpers";
 import { SmartLink } from "./SmartLink";
 
 export const heroSchema = z.strictObject({
+  anchor: anchorSchema.optional(),
   eyebrow: text(60).optional(),
   heading: text(120),
   subheading: text(300).optional(),
@@ -12,9 +13,9 @@ export const heroSchema = z.strictObject({
 
 export type HeroProps = z.infer<typeof heroSchema>;
 
-export function Hero({ eyebrow, heading, subheading, primaryCta, secondaryCta }: HeroProps) {
+export function Hero({ anchor, eyebrow, heading, subheading, primaryCta, secondaryCta }: HeroProps) {
   return (
-    <section className="bg-gradient-to-b from-brand-light to-surface px-6 py-20 text-center sm:py-28">
+    <section id={anchor} className="scroll-mt-4 bg-gradient-to-b from-brand-light to-surface px-6 py-20 text-center sm:py-28">
       <div className="mx-auto max-w-3xl">
         {eyebrow && <p className="text-sm font-semibold uppercase tracking-widest text-brand">{eyebrow}</p>}
         <h1 className="mt-3 text-4xl font-bold tracking-tight text-balance text-ink sm:text-6xl">{heading}</h1>

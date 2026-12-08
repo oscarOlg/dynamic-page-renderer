@@ -44,3 +44,19 @@ so this repo's hook didn't run for them.
 > Let's fix all 10 code review points.
 >
 > I changed the default branch to main in github
+
+## 2026-12-08 (close Dependabot PRs, added by hand)
+
+> Close the Dependabot PRs
+
+## 2026-12-08 (security review, added by hand)
+
+> While we wait for the CI, let's do a /security-review
+
+## 2026-12-08 (final code review, added by hand)
+
+> I merged the Pr, let's do a quick last /code-review
+
+## 2026-12-08 (fix final review, added by hand)
+
+> Fix all six on a new branch

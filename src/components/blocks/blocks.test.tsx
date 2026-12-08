@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CallToAction } from "./CallToAction";
 import { Features } from "./Features";
 import { Hero, heroSchema } from "./Hero";
-import { Pricing, pricingSchema } from "./Pricing";
+import { currencyDecimals, Pricing, pricingSchema } from "./Pricing";
 import { Testimonials } from "./Testimonials";
 
 afterEach(() => vi.restoreAllMocks());
@@ -129,5 +129,62 @@ describe("duplicate CMS text", () => {
     expect(screen.getAllByText(/Same quote/)).toHaveLength(2);
     expect(errorSpy).not.toHaveBeenCalledWith(expect.stringContaining("same key"), expect.anything(), expect.anything());
     expect(errorSpy.mock.calls.flat().join(" ")).not.toMatch(/same key/i);
+  });
+});
+
+describe("Pricing: prices are never rounded", () => {
+  const withPrice = (price: number, currency = "USD") =>
+    pricingSchema.safeParse({ heading: "P", currency, plans: [{ name: "A", price, cta: { label: "a", href: "/" } }] });
+
+  it("knows each currency's decimal places", () => {
+    expect(currencyDecimals("USD")).toBe(2);
+    expect(currencyDecimals("JPY")).toBe(0);
+    expect(currencyDecimals("KWD")).toBe(3);
+    expect(currencyDecimals("dollars")).toBeNull();
+  });
+
+  it("reports a bad currency code as a validation error instead of throwing", () => {
+    expect(() => withPrice(10, "dollars")).not.toThrow();
+    expect(withPrice(10, "dollars").success).toBe(false);
+  });
+
+  it.each([
+    [19.999, "USD"],
+    [9.5, "JPY"],
+    [1.2345, "KWD"],
+  ])("rejects %s %s, which the page would have to round", (price, currency) => {
+    const result = withPrice(price, currency);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(["plans", 0, "price"]);
+  });
+
+  it.each([
+    [19.99, "USD", "$19.99"],
+    [0.1 + 0.2, "USD", "$0.30"],
+    [1200, "JPY", "¥1,200"],
+    [1.234, "KWD", "KWD 1.234"],
+  ])("accepts %s %s and shows it exactly (%s)", (price, currency, shown) => {
+    const result = withPrice(price, currency);
+    expect(result.success).toBe(true);
+    render(<Pricing {...result.data!} />);
+    expect(screen.getByText(shown, { normalizer: (t) => t.replace(/\u00a0/g, " ").trim() })).toBeInTheDocument();
+  });
+});
+
+describe("section anchors", () => {
+  it("sets the id only when the editor gives an anchor", () => {
+    const { container } = render(
+      <>
+        <Features anchor="features-a" heading="A" items={[{ title: "x", description: "y" }]} />
+        <Features anchor="features-b" heading="B" items={[{ title: "x", description: "y" }]} />
+        <Features heading="C" items={[{ title: "x", description: "y" }]} />
+      </>,
+    );
+    const ids = Array.from(container.querySelectorAll("section")).map((s) => s.id);
+    expect(ids).toEqual(["features-a", "features-b", ""]);
+  });
+
+  it.each(["Pricing", "#pricing", "1st", "has space", "a".repeat(51)])("rejects the anchor %j", (anchor) => {
+    expect(heroSchema.safeParse({ heading: "H", anchor }).success).toBe(false);
   });
 });

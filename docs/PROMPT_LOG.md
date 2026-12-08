@@ -111,4 +111,34 @@ old default branch.
 instead of `\u2028` escapes. They are line terminators in JavaScript, so the file didn't parse. The tests
 caught it and the characters were replaced with escapes.
 
+## 8. Security review
+
+**Prompt:** "While we wait for the CI, let's do a /security-review"
+
+**AI output:** a review of the full codebase. No high or medium findings. The report covers the CMS content
+path, link checking, the CSP, logging, the prompt hook, the CI workflows and Docker.
+
+**Found while waiting for CI:** the secret scan flagged the fake AWS and Stripe tokens in the new
+redaction tests. The tests now build them at runtime, and `.gitleaksignore` lists the two fixtures already
+in history.
+
+## 9. Final code review after merging
+
+**Human:** merged PR #6 and closed the Dependabot PRs aimed at the old default branch.
+
+**Prompt:** "I merged the Pr, let's do a quick last /code-review", then "Fix all six on a new branch"
+
+**AI output:** 6 findings (2 important), all fixed with tests (146 tests):
+1. Prices are checked against the currency's decimal places (`19.999` USD or `9.5` JPY is rejected), so the page
+   never shows a rounded price.
+2. Numeric block ids (Strapi style) are accepted. Before, those blocks were silently dropped.
+3. Sections no longer hard-code `id="features"` / `id="pricing"`. An optional `anchor` prop per block sets the id.
+4. Prompt-log redaction no longer mangles prose ("basic authentication") or asset names (`hero@2x.png`).
+5. The log helper never throws on circular objects or BigInt.
+6. Links with inner spaces (`mailto:…?subject=Enterprise plan`) are accepted; spaces at either end are still rejected.
+
+**Caught by an existing test:** the first version of fix 1 threw on an invalid currency code
+inside schema validation. In the real page that would have crashed the render instead of skipping the
+block. It now reports a normal validation error.
+
 <!-- Add new entries below: Prompt / AI output / Human decisions or changes. -->

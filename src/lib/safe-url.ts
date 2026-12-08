@@ -1,8 +1,9 @@
 const ALLOWED_PROTOCOLS = new Set(["https:", "mailto:"]);
 
-// Whitespace and control characters can hide a scheme from naive checks
-// (for example "java\tscript:alert(1)"), so they are rejected outright.
-const UNSAFE_CHARS = /[\u0000- \u007F]/;
+// Control characters (tab, newline, NUL...) can hide a scheme from naive checks
+// (for example "java\tscript:alert(1)"), so they are rejected anywhere. Plain
+// spaces are fine inside a URL ("?subject=Pricing question") but not around it.
+const CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
 
 /** Protocol of an absolute URL, lowercased ("https:"), or null for relative/invalid values. */
 function protocolOf(value: string): string | null {
@@ -22,7 +23,8 @@ function protocolOf(value: string): string | null {
  */
 export function isSafeHref(value: string): boolean {
   if (value.length === 0 || value.length > 2048) return false;
-  if (UNSAFE_CHARS.test(value)) return false;
+  if (CONTROL_CHARS.test(value)) return false;
+  if (value !== value.trim()) return false;
   if (value.startsWith("#")) return true;
   if (value.startsWith("/")) return !value.startsWith("//") && !value.startsWith("/\\");
 

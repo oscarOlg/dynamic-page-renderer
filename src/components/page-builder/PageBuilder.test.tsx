@@ -55,6 +55,16 @@ describe("PageBuilder: known components", () => {
     expect(screen.getAllByRole("heading")).toHaveLength(2);
   });
 
+  it("accepts numeric ids, as sent by CMSs like Strapi", () => {
+    renderBlocks([
+      { id: 7, type: "title", props: { text: "Seven" } },
+      { id: 7, type: "title", props: { text: "Also seven" } },
+      { id: "x", type: "title", props: { text: "Text id" } },
+    ]);
+    expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual(["Seven", "Also seven", "Text id"]);
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+  });
+
   it("uses the site registry by default", () => {
     render(
       <PageBuilder
@@ -145,6 +155,8 @@ describe("PageBuilder: malformed blocks", () => {
     ["an empty type", { type: "" }],
     ["a non-string type", { type: 7 }],
     ["a type longer than 100 chars", { type: "x".repeat(101) }],
+    ["a fractional id", { id: 1.5, type: "title", props: { text: "x" } }],
+    ["an object id", { id: { a: 1 }, type: "title", props: { text: "x" } }],
   ])("skips %s and keeps rendering", (_label, bad) => {
     renderBlocks([bad, title("Still here")]);
     expect(screen.getByRole("note")).toHaveAttribute("data-reason", "invalid-block");

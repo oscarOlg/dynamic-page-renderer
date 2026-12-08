@@ -13,12 +13,18 @@ import { fileURLToPath } from "node:url";
 
 // Order matters: specific token formats run before the generic "key: value" rule.
 const REDACTIONS = [
-  // Email addresses
-  [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email redacted]"],
+  // Email addresses (but not retina asset names like "logo@2x.png")
+  [
+    /[A-Za-z0-9._%+-]+@(?![\w-]*\.(?:png|jpe?g|gif|svg|webp|avif|ico|bmp)\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
+    "[email redacted]",
+  ],
   // JSON Web Tokens (header.payload.signature, base64url)
   [/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g, "[jwt redacted]"],
-  // Bearer / Basic credentials, e.g. "Authorization: Bearer abc123"
-  [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, "$1 [token redacted]"],
+  // Authorization headers: "Authorization: Bearer abc123", "authorization: Basic dXNlcjpw"
+  [/\b(Authorization:\s*)(Bearer|Basic|Token)\s+\S+/gi, "$1$2 [token redacted]"],
+  // A bare "Bearer <token>": capitalised, 16+ token characters, at least one digit,
+  // so prose such as "bearer of bad news" or "Bearer authentication" is left alone.
+  [/\bBearer\s+(?=[A-Za-z._~+/-]*\d)[A-Za-z0-9._~+/-]{16,}=*/g, "Bearer [token redacted]"],
   // Common token prefixes (GitHub, OpenAI/Anthropic-style, Slack, AWS, Stripe)
   [/\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g, "[token redacted]"],
   [/\bsk-[A-Za-z0-9_-]{20,}\b/g, "[token redacted]"],

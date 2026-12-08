@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { text } from "@/lib/schema-helpers";
+import { anchorSchema, text } from "@/lib/schema-helpers";
 
 export const featuresSchema = z.strictObject({
+  anchor: anchorSchema.optional(),
   heading: text(120),
   intro: text(300).optional(),
   items: z
@@ -12,9 +13,9 @@ export const featuresSchema = z.strictObject({
 
 export type FeaturesProps = z.infer<typeof featuresSchema>;
 
-export function Features({ heading, intro, items }: FeaturesProps) {
+export function Features({ anchor, heading, intro, items }: FeaturesProps) {
   return (
-    <section id="features" className="scroll-mt-4 px-6 py-16 sm:py-24">
+    <section id={anchor} className="scroll-mt-4 px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
         <h2 className="text-center text-3xl font-bold tracking-tight text-ink">{heading}</h2>
         {intro && <p className="mx-auto mt-4 max-w-2xl text-center text-muted">{intro}</p>}
