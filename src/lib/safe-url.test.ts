@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { isExternalHref, isSafeHref } from "./safe-url";
+import { hrefKind, isSafeHref } from "./safe-url";
 
 describe("isSafeHref", () => {
-  it.each(["/", "/pricing", "/a/b?c=d#e", "#pricing", "https://example.com", "mailto:hi@example.com"])(
+  it.each(["/", "/pricing", "/a/b?c=d#e", "#pricing", "https://example.com", "mailto:hi@example.com", "HTTPS://example.com", "MAILTO:hi@example.com"])(
     "allows %s",
     (href) => expect(isSafeHref(href)).toBe(true),
   );
@@ -25,11 +25,15 @@ describe("isSafeHref", () => {
   ])("rejects %j", (href) => expect(isSafeHref(href)).toBe(false));
 });
 
-describe("isExternalHref", () => {
-  it("flags https and mailto links as external", () => {
-    expect(isExternalHref("https://example.com")).toBe(true);
-    expect(isExternalHref("mailto:hi@example.com")).toBe(true);
-    expect(isExternalHref("/pricing")).toBe(false);
-    expect(isExternalHref("#top")).toBe(false);
+describe("hrefKind", () => {
+  it.each([
+    ["https://example.com", "external"],
+    ["HTTPS://example.com", "external"],
+    ["mailto:hi@example.com", "mailto"],
+    ["MAILTO:hi@example.com", "mailto"],
+    ["/pricing", "internal"],
+    ["#top", "internal"],
+  ] as const)("classifies %s as %s", (href, kind) => {
+    expect(hrefKind(href)).toBe(kind);
   });
 });

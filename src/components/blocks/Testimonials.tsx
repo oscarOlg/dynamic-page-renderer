@@ -17,8 +17,9 @@ export function Testimonials({ heading, items }: TestimonialsProps) {
       <div className="mx-auto max-w-5xl">
         <h2 className="text-center text-3xl font-bold tracking-tight text-ink">{heading}</h2>
         <ul className="mt-12 grid gap-6 md:grid-cols-2">
-          {items.map((item) => (
-            <li key={`${item.author}-${item.quote.slice(0, 20)}`}>
+          {/* Keys use the position: CMS text is not guaranteed to be unique. */}
+          {items.map((item, i) => (
+            <li key={i}>
               <figure className="h-full rounded-2xl border border-ink/10 bg-surface p-6">
                 <blockquote className="text-ink">“{item.quote}”</blockquote>
                 <figcaption className="mt-4 text-sm text-muted">

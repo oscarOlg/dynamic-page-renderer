@@ -40,7 +40,9 @@ Node 24 (`.nvmrc`), pnpm 10 (`packageManager`).
 
 ## Conventions
 - TypeScript strict. Server Components by default; `"use client"` only where needed (the error boundary).
-- Tailwind v4 tokens live in `src/app/globals.css` (`@theme`); no hex values in components.
+- Tailwind v4 tokens live in `src/app/globals.css` (`@theme`); no hex values in components. The one exception,
+  the `theme-color` meta tag, uses `BRAND_COLOR` from `src/lib/theme.ts` (a test keeps it equal to `--color-brand`).
+- List keys inside blocks use the item position: CMS text is not guaranteed to be unique.
 - Tests sit next to the code (`*.test.ts(x)`), Vitest + Testing Library. Coverage thresholds are enforced.
 - Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `ci:`, `chore:`).
 
@@ -48,6 +50,8 @@ Node 24 (`.nvmrc`), pnpm 10 (`packageManager`).
 Every prompt is captured by the `UserPromptSubmit` hook (`.claude/hooks/log-prompt.mjs`) into
 `docs/prompt-log/raw.md` (emails and token-like strings redacted). Curate the meaningful ones into
 `docs/PROMPT_LOG.md` with what the AI produced and what the human changed or rejected.
+Redaction is a safety net, not a guarantee: **review `raw.md` before every commit** (the repo is public).
+The hook only runs in sessions whose project folder is this repo; otherwise add prompts by hand.
 
 ## Claude helpers
 - Skill `vercel-react-best-practices` (vendored): when writing or reviewing React/Next.js code.

@@ -10,11 +10,12 @@ The CMS response is treated as **untrusted input**, as it would be from a real h
 | Prototype keys as block types (`__proto__`, `constructor`) | Registry is a `Map`, not an object | `registry.ts` |
 | XSS through content | React escaping only; `dangerouslySetInnerHTML` banned by lint | `eslint.config.mjs` |
 | XSS / phishing through links (`javascript:`, `data:`, `//evil`) | `isSafeHref` allowlist: https, mailto, same-site paths, anchors | `src/lib/safe-url.ts` |
-| Reverse tabnabbing | External links get `rel="noopener noreferrer"` | `SmartLink.tsx` |
+| Reverse tabnabbing | External https links (any letter case) get `target="_blank"` + `rel="noopener noreferrer"`; mailto links stay in the same tab | `SmartLink.tsx`, `hrefKind` |
 | Oversized / unexpected props | `z.strictObject` + length limits on every field | `src/components/blocks/*` |
 | Script injection | Nonce-based CSP with `strict-dynamic`, fresh nonce per request, no `unsafe-eval`/`unsafe-inline` in production | `src/proxy.ts` |
 | Clickjacking, MIME sniffing, referrer leaks | `frame-ancestors 'none'`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP; `X-Powered-By` removed | `next.config.ts` |
-| Log injection | CMS values sanitized (control chars stripped, length capped) before logging | `src/lib/log.ts` |
+| Log injection | CMS values sanitized before logging: C0/C1 controls and U+2028/U+2029 replaced, length capped by code point | `src/lib/log.ts` |
+| Secrets or personal data in the prompt log | Hook redacts emails, phones, JWTs, bearer tokens, API keys and private keys; `raw.md` reviewed before commits; gitleaks in CI | `.claude/hooks/log-prompt.mjs` |
 | Vulnerable dependencies | Lockfile, `pnpm audit` in CI, Dependabot (npm, actions, Docker); pnpm 10 blocks dependency install scripts by default | `.github/` |
 | Leaked secrets | No env vars needed; `.env*` ignored by git and Docker; gitleaks in CI | `.github/workflows/ci.yml` |
 | Container compromise | Multi-stage build, base image pinned by digest, standalone output only, no npm/corepack/yarn at runtime, non-root user, read-only root FS, all capabilities dropped, `no-new-privileges`, memory/pid limits, port bound to 127.0.0.1 | `Dockerfile`, `compose.yaml` |

@@ -3,21 +3,34 @@
 // docs/prompt-log/raw.md, the raw evidence behind docs/PROMPT_LOG.md.
 //
 // Safety:
-// - Redacts emails and strings that look like API keys/tokens before writing.
+// - Redacts emails, phone numbers, JWTs, bearer tokens, API keys and private
+//   keys before writing. It is a safety net, not a guarantee: review raw.md
+//   before committing (the repo is public).
 // - Never blocks the prompt: any error is swallowed and the hook exits 0.
-import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
+// Order matters: specific token formats run before the generic "key: value" rule.
 const REDACTIONS = [
   // Email addresses
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email redacted]"],
-  // Common token prefixes (GitHub, OpenAI/Anthropic-style, Slack, AWS)
+  // JSON Web Tokens (header.payload.signature, base64url)
+  [/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g, "[jwt redacted]"],
+  // Bearer / Basic credentials, e.g. "Authorization: Bearer abc123"
+  [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, "$1 [token redacted]"],
+  // Common token prefixes (GitHub, OpenAI/Anthropic-style, Slack, AWS, Stripe)
   [/\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g, "[token redacted]"],
   [/\bsk-[A-Za-z0-9_-]{20,}\b/g, "[token redacted]"],
+  [/\b[rs]k_(live|test)_[A-Za-z0-9]{10,}\b/g, "[token redacted]"],
   [/\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g, "[token redacted]"],
   [/\bAKIA[0-9A-Z]{16}\b/g, "[token redacted]"],
-  // Generic "key=value" secrets
-  [/\b(api[_-]?key|secret|password|token)\s*[:=]\s*\S+/gi, "$1=[redacted]"],
+  // Private key blocks
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "[private key redacted]"],
+  // "password is hunter2", "api key: abc", "token=abc"
+  [/\b(api[_ -]?key|secret|password|passwd|pwd|token)(\s+is\s+|\s*[:=]\s*)\S+/gi, "$1$2[redacted]"],
+  // Phone numbers: +52 656 123 4567, (915) 555-0100, 915.555.0100
+  [/(?<![\w.-])(?:\+\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?![\w.-])/g, "[phone redacted]"],
 ];
 
 export function redact(text) {
@@ -47,4 +60,15 @@ async function main() {
   appendFileSync(file, `\n## ${stamp}\n\n${quoted}\n`);
 }
 
-main().catch(() => {}).finally(() => process.exit(0));
+// Run only when executed as the hook, not when imported by the tests.
+const isEntryPoint = (() => {
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1] ?? "");
+  } catch {
+    return false;
+  }
+})();
+
+if (isEntryPoint) {
+  main().catch(() => {}).finally(() => process.exit(0));
+}

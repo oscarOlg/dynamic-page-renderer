@@ -1,9 +1,10 @@
 # Raw prompt log
 
 Captured automatically by `.claude/hooks/log-prompt.mjs`.
-The first two entries were added by hand: they were sent before the repo (and its hook) existed.
+Entries marked *(added by hand)* were sent in a Claude Code session whose project folder was another repo,
+so this repo's hook didn't run for them.
 
-## 2026-12-08 (planning)
+## 2026-12-08 (planning, added by hand)
 
 > Need help with setting up a new repo on my GitHub. This repo will be used for a code challenge, the instructions of the challenge "Instruction: You are explicitly REQUIRED to use Cursor, Claude, Gemini or ChatGPT to complete this assignment. You must submit your code AND a 'Prompt Log' showing how you directed the AI.
 >
@@ -24,8 +25,22 @@ The first two entries were added by hand: they were sent before the repo (and it
 >
 > Let's do a plan first with what is needed for this project for review, testing and security, agents, skills, and tools.
 
-## 2026-12-08 (plan approval)
+## 2026-12-08 (plan approval, added by hand)
 
 > 1.Yes, let's do Next.js
 > 2.Repo name it's ok
 > 3.Let's do the prompt capture
+
+## 2026-12-08 (code review, added by hand)
+
+> /code-review
+
+## 2026-12-08 (open PR, added by hand)
+
+> Open a PR into main to run CI
+
+## 2026-12-08 (fix review findings, added by hand)
+
+> Let's fix all 10 code review points.
+>
+> I changed the default branch to main in github

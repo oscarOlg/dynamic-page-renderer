@@ -21,11 +21,20 @@ export const pricingSchema = z.strictObject({
 
 export type PricingProps = z.infer<typeof pricingSchema>;
 
+/** One column per plan on wide screens, so 4 plans never leave one card alone on a row. */
+const gridColumns: Record<number, string> = {
+  1: "mx-auto max-w-md",
+  2: "md:grid-cols-2",
+  3: "md:grid-cols-3",
+  4: "md:grid-cols-2 lg:grid-cols-4",
+};
+
 export function Pricing({ heading, intro, currency, plans }: PricingProps) {
+  // "$29" for whole amounts, "$9.99" / "$19.50" otherwise: never round a price.
   const format = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
-    maximumFractionDigits: 0,
+    trailingZeroDisplay: "stripIfInteger",
   });
 
   return (
@@ -33,10 +42,11 @@ export function Pricing({ heading, intro, currency, plans }: PricingProps) {
       <div className="mx-auto max-w-5xl">
         <h2 className="text-center text-3xl font-bold tracking-tight text-ink">{heading}</h2>
         {intro && <p className="mx-auto mt-4 max-w-2xl text-center text-muted">{intro}</p>}
-        <ul className="mt-12 grid gap-6 md:grid-cols-3">
-          {plans.map((plan) => (
+        <ul className={`mt-12 grid gap-6 ${gridColumns[plans.length] ?? gridColumns[3]}`}>
+          {/* Keys use the position: CMS text is not guaranteed to be unique. */}
+          {plans.map((plan, i) => (
             <li
-              key={plan.name}
+              key={i}
               className={`flex flex-col rounded-2xl bg-surface p-8 ${
                 plan.highlighted ? "border-2 border-brand shadow-lg" : "border border-ink/10"
               }`}
@@ -48,8 +58,8 @@ export function Pricing({ heading, intro, currency, plans }: PricingProps) {
                 {plan.price > 0 && plan.period && <span className="text-sm text-muted"> / {plan.period}</span>}
               </p>
               <ul className="mt-6 flex-1 space-y-2 text-sm text-muted">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex gap-2">
+                {plan.features.map((feature, j) => (
+                  <li key={j} className="flex gap-2">
                     <span aria-hidden="true" className="text-brand">✓</span>
                     {feature}
                   </li>

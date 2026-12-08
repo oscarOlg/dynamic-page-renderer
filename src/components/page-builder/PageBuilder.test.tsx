@@ -175,6 +175,25 @@ describe("PageBuilder: malformed blocks", () => {
   });
 });
 
+describe("PageBuilder: invalid-props logging", () => {
+  it("logs every failing field, not just the first 80 characters", () => {
+    const multi: BlockRegistry = new Map([
+      [
+        "multi",
+        defineBlock(
+          z.strictObject({ alpha: z.string(), bravo: z.string(), charlie: z.string(), delta: z.string() }),
+          () => null,
+        ),
+      ],
+    ]);
+    render(<PageBuilder blocks={[{ type: "multi", props: {} }]} registry={multi} showDiagnostics={false} />);
+    const [, details] = warnSpy.mock.calls[0] as [string, { issues: string }];
+    for (const field of ["alpha", "bravo", "charlie", "delta"]) {
+      expect(details.issues).toContain(`${field}:`);
+    }
+  });
+});
+
 describe("PageBuilder: component that throws while rendering", () => {
   it("isolates the failure so the rest of the page renders", () => {
     renderBlocks([title("Above"), { type: "exploding", props: {} }, title("Below")]);

@@ -71,4 +71,44 @@ hardened `compose.yaml`, Playwright e2e running against the container (mobile + 
 
 ---
 
+## 5. Code review
+
+**Prompt:** `/code-review` (Claude Code's built-in review command).
+
+**AI output:** 10 findings: 4 important, 6 nits. See section 7.
+
+## 6. Pull request and CI
+
+**Prompt:** "Open a PR into main to run CI"
+
+**AI output:** created `main` with an empty first commit, merged it into the work branch and opened the PR.
+The first CI run failed twice. The AI fixed both:
+- **Image scan:** it flagged HIGH advisories in `tar`, bundled inside npm in the Node base image. The app never
+  uses npm at runtime, so npm, corepack and yarn are removed from the final image.
+- **Secret scan:** `gitleaks-action` crashes when the PR's first commit is the repo root. It was replaced
+  with the pinned gitleaks CLI image scanning the full history.
+
+**Human change:** switched the repo's default branch to `main`. Dependabot had already opened PRs against the
+old default branch.
+
+## 7. Fixing the review findings
+
+**Prompt:** "Let's fix all 10 code review points."
+
+**AI output:** every finding fixed, each with a test (114 tests, 100% line coverage):
+1. Prices are no longer rounded: `$9.99`, `$19.50`.
+2. List keys use the item position, so duplicate CMS text doesn't collide.
+3. Link type is decided from the parsed protocol, so `HTTPS://…` is external.
+4. The log sanitizer also strips C1 controls and U+2028/U+2029.
+5. Props-validation logs keep every failing field (up to 10 issues).
+6. Truncation counts code points, so emoji are never split.
+7. `mailto:` links no longer open a blank tab.
+8. The pricing grid adapts to 1–4 plans.
+9. Hook redaction covers JWTs, bearer tokens, phones, private keys and "password is …" phrasing, with tests.
+10. `themeColor` comes from one constant that a test keeps equal to the CSS token.
+
+**Found along the way:** the first attempt at fix 4 wrote real U+2028/U+2029 characters into the regex
+instead of `\u2028` escapes. They are line terminators in JavaScript, so the file didn't parse. The tests
+caught it and the characters were replaced with escapes.
+
 <!-- Add new entries below: Prompt / AI output / Human decisions or changes. -->

@@ -19,8 +19,9 @@ export function Features({ heading, intro, items }: FeaturesProps) {
         <h2 className="text-center text-3xl font-bold tracking-tight text-ink">{heading}</h2>
         {intro && <p className="mx-auto mt-4 max-w-2xl text-center text-muted">{intro}</p>}
         <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) => (
-            <li key={item.title} className="rounded-2xl border border-ink/10 bg-surface p-6">
+          {/* Keys use the position: CMS text is not guaranteed to be unique. */}
+          {items.map((item, i) => (
+            <li key={i} className="rounded-2xl border border-ink/10 bg-surface p-6">
               <h3 className="font-semibold text-ink">{item.title}</h3>
               <p className="mt-2 text-sm text-muted">{item.description}</p>
             </li>

@@ -9,7 +9,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", ".claude/hooks/**/*.test.mjs"],
     coverage: {
       provider: "v8",
       include: ["src/components/**", "src/lib/**", "src/proxy.ts"],

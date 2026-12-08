@@ -6,6 +6,8 @@ import { BlockErrorBoundary } from "./BlockErrorBoundary";
 import { blockRegistry } from "./registry";
 import type { BlockRegistry } from "./types";
 
+const MAX_LOGGED_ISSUES = 10;
+
 /** The shape every CMS block must have before we look at its type. */
 const blockEnvelopeSchema = z.object({
   id: z.string().min(1).max(100).optional(),
@@ -62,11 +64,12 @@ export function PageBuilder({
 
         const parsed = definition.schema.safeParse(props ?? {});
         if (!parsed.success) {
-          warn("Invalid props", {
-            type,
-            index,
-            issues: parsed.error.issues.map((issue) => `${issue.path.map(String).join(".")}: ${issue.message}`).join("; "),
-          });
+          // Room for every issue (up to the first 10) so editors can see what to fix.
+          const issues = parsed.error.issues
+            .slice(0, MAX_LOGGED_ISSUES)
+            .map((issue) => `${issue.path.map(String).join(".") || "(root)"}: ${issue.message}`)
+            .join("; ");
+          warn("Invalid props", { type, index, issues }, 1000);
           return showDiagnostics ? <BlockDiagnostic key={key} reason="invalid-props" type={type} /> : null;
         }
 

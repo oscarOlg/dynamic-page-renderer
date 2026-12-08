@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { LinkProps } from "@/lib/schema-helpers";
-import { isExternalHref } from "@/lib/safe-url";
+import { hrefKind } from "@/lib/safe-url";
 
 type Variant = "primary" | "secondary";
 
@@ -15,16 +15,26 @@ const styles: Record<Variant, string> = {
 export function SmartLink({ label, href, variant = "primary" }: LinkProps & { variant?: Variant }) {
   const className = `inline-flex min-h-11 items-center justify-center rounded-full px-6 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${styles[variant]}`;
 
-  if (isExternalHref(href)) {
-    return (
-      <a href={href} className={className} target="_blank" rel="noopener noreferrer">
-        {label}
-      </a>
-    );
+  switch (hrefKind(href)) {
+    case "external":
+      // New tab, without giving the other site access to this window or our URL.
+      return (
+        <a href={href} className={className} target="_blank" rel="noopener noreferrer">
+          {label}
+        </a>
+      );
+    case "mailto":
+      // Same tab: the browser hands off to the mail app and no blank tab is left behind.
+      return (
+        <a href={href} className={className}>
+          {label}
+        </a>
+      );
+    case "internal":
+      return (
+        <Link href={href} className={className}>
+          {label}
+        </Link>
+      );
   }
-  return (
-    <Link href={href} className={className}>
-      {label}
-    </Link>
-  );
 }
