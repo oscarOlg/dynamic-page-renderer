@@ -13,6 +13,7 @@ The repo is public at submission time: no secrets, no personal data.
 | Unit tests / coverage | `pnpm test` / `pnpm test:coverage` |
 | Docker | `docker compose up --build` (http://localhost:3000) |
 | E2E (app must be running) | `pnpm test:e2e`. In cloud sessions add `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` |
+| E2E report with videos | `pnpm test:e2e:report` → `docs/test-report/` (summarized in `docs/TEST_REPORT.md`) |
 
 Node 24 (`.nvmrc`), pnpm 10 (`packageManager`).
 

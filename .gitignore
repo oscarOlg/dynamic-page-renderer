@@ -24,3 +24,6 @@ blob-report/
 npm-debug.log*
 pnpm-debug.log*
 .vercel
+
+# written by `next dev` (Next.js agent hints), not part of this project
+AGENTS.md
